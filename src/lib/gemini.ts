@@ -182,3 +182,22 @@ export async function callGeminiJSON<T>(
   }
   return value;
 }
+
+/** Synchronous cache lookup — never calls the model. */
+export function getCachedJSON<T>(cacheKey: string): T | null {
+  const hit = cache.get(cacheKey);
+  if (hit && hit.exp > Date.now()) return hit.value as T;
+  return null;
+}
+
+const warming = new Set<string>();
+
+/** Fire-and-forget cache warm-up: returns immediately, deduped per cacheKey. */
+export function warmJSON<T>(opts: GeminiCallOptions, validate?: (v: unknown) => T | null): void {
+  const key = opts.cacheKey;
+  if (!key || warming.has(key) || getCachedJSON(key) !== null) return;
+  warming.add(key);
+  void callGeminiJSON(opts, validate)
+    .catch(() => null)
+    .finally(() => warming.delete(key));
+}

@@ -164,28 +164,28 @@ Return ONLY: {"bodies":["..."]} with exactly ${recs.length} strings.`;
   return recs.map((r, i) => ({ ...r, body: bodies[i] }));
 }
 
-export async function ensureRecommendations(studentId: string, force = false) {
-  const existing = await db.recommendation.findMany({
-    where: { studentId },
-    orderBy: { updatedAt: "desc" },
-  });
-  const fresh =
-    existing.length > 0 &&
-    Date.now() - existing[0].updatedAt.getTime() < 48 * 3600 * 1000;
-  if (fresh && !force) return existing;
+const recRegen = new Map<string, Promise<void>>();
 
-  const carriedPlans = new Map<
-    string,
-    { plan: string; planStatus: string }
-  >();
+function scheduleRecRegen(studentId: string): Promise<void> {
+  let p = recRegen.get(studentId);
+  if (p) return p;
+  p = rebuildRecommendations(studentId)
+    .catch((e) => console.warn("[recs] regen failed", e))
+    .finally(() => recRegen.delete(studentId));
+  recRegen.set(studentId, p);
+  return p;
+}
+
+async function rebuildRecommendations(studentId: string): Promise<void> {
+  const existing = await db.recommendation.findMany({ where: { studentId } });
+  const carriedPlans = new Map<string, { plan: string; planStatus: string }>();
   for (const r of existing) {
     if (r.plan && r.planStatus !== "NONE" && !carriedPlans.has(r.kind)) {
       carriedPlans.set(r.kind, { plan: r.plan, planStatus: r.planStatus });
     }
   }
-
-  if (existing.length) await db.recommendation.deleteMany({ where: { studentId } });
   const recs = await buildRecommendations(studentId);
+  if (existing.length) await db.recommendation.deleteMany({ where: { studentId } });
   if (recs.length) {
     await db.recommendation.createMany({
       data: recs.map((r) => {
@@ -199,6 +199,22 @@ export async function ensureRecommendations(studentId: string, force = false) {
       }),
     });
   }
+}
+
+export async function ensureRecommendations(studentId: string, force = false) {
+  const existing = await db.recommendation.findMany({
+    where: { studentId },
+    orderBy: { updatedAt: "desc" },
+  });
+  const fresh =
+    existing.length > 0 &&
+    Date.now() - existing[0].updatedAt.getTime() < 48 * 3600 * 1000;
+  if (fresh && !force) return existing;
+  if (existing.length > 0 && !force) {
+    void scheduleRecRegen(studentId);
+    return existing;
+  }
+  await scheduleRecRegen(studentId);
   return db.recommendation.findMany({
     where: { studentId },
     orderBy: { updatedAt: "desc" },

@@ -1,5 +1,5 @@
 import { db } from "@/lib/db";
-import { callGeminiJSON } from "@/lib/gemini";
+import { getCachedJSON, warmJSON, type GeminiCallOptions } from "@/lib/gemini";
 
 export type GradeOption = { name: string; sections: { id: string; section: string; name: string }[] };
 
@@ -175,8 +175,8 @@ export async function schoolWeeklyReport(teachers: TeacherPerf[]): Promise<Schoo
     source: "local",
   };
 
-  const ai = await callGeminiJSON<{ summary: string; highlights: string[]; concerns: string[]; actions: string[] }>(
-    {
+  type WeekAI = { summary: string; highlights: string[]; concerns: string[]; actions: string[] };
+  const weekOpts: GeminiCallOptions = {
       prompt: `School weekly analytics (JSON): ${JSON.stringify({
         overallAveragePercent: Math.round(overall),
         attendancePercent: Math.round(attPct),
@@ -205,16 +205,17 @@ Return ONLY {"summary":"...","highlights":["..."],"concerns":["..."],"actions":[
       retries: 0,
       cacheKey: "school:week",
       cacheTtlMs: 30 * 60_000,
-    },
-    (v) => {
+    };
+    const weekValidate = (v: unknown): WeekAI | null => {
       const o = v as { summary?: unknown; highlights?: unknown; concerns?: unknown; actions?: unknown };
       const s = typeof o?.summary === "string" ? o.summary.replace(/\s+/g, " ").trim().slice(0, 500) : "";
       const arr = (x: unknown) => (Array.isArray(x) ? x.filter((y): y is string => typeof y === "string").map((y) => y.replace(/\s+/g, " ").trim().slice(0, 200)).filter(Boolean).slice(0, 5) : []);
       const h = arr(o?.highlights), c = arr(o?.concerns), a = arr(o?.actions);
       return s.length >= 60 && h.length >= 1 && a.length >= 1 ? { summary: s, highlights: h, concerns: c, actions: a } : null;
-    }
-  );
+    };
 
-  if (ai) return { ...ai, source: "ai" };
+  const weekCached = getCachedJSON<WeekAI>("school:week");
+  if (weekCached) return { ...weekCached, source: "ai" };
+  void warmJSON<WeekAI>(weekOpts, weekValidate);
   return local;
 }

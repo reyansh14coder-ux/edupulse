@@ -126,6 +126,7 @@ function NavLink({
     return (
       <Link
         href={href}
+        prefetch={false}
         className={cn(
           "flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] font-bold transition",
           active
@@ -141,6 +142,7 @@ function NavLink({
   return (
     <Link
       href={href}
+      prefetch={false}
       className={cn(
         "group flex items-center gap-3 rounded-xl px-3 py-2.5 text-[14px] font-semibold transition",
         active

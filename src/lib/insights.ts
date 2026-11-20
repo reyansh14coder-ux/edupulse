@@ -2,7 +2,7 @@ import { db } from "@/lib/db";
 import { isoDate } from "@/lib/utils";
 import { REPORT_COPY, localeOf, type Lang } from "@/lib/report-i18n";
 import { learningGaps } from "@/lib/gaps";
-import { callGeminiJSON } from "@/lib/gemini";
+import { getCachedJSON, warmJSON, type GeminiCallOptions } from "@/lib/gemini";
 
 export type SubjectStat = {
   subject: string;
@@ -789,8 +789,8 @@ export async function weeklyReport(
   const localeName = lang === "hi" ? "Hindi" : lang === "mr" ? "Marathi" : "English";
   let studies = generalStudies;
   let advice = generalAdvice;
-  const aiGen = await callGeminiJSON<{ studies: string; advice: string }>(
-    {
+  type RsumAI = { studies: string; advice: string };
+  const rsumOpts: GeminiCallOptions = {
       prompt: `Parent weekly report data (JSON): ${JSON.stringify({
         child: student.user.name.split(" ")[0],
         overallPercent: Math.round(overall),
@@ -821,8 +821,8 @@ Return ONLY {"studies":"...","advice":"..."}.`,
       retries: 0,
       cacheKey: `rsum:${studentId}:${lang}`,
       cacheTtlMs: 30 * 60_000,
-    },
-    (v) => {
+    };
+    const rsumValidate = (v: unknown): RsumAI | null => {
       const o = v as { studies?: unknown; advice?: unknown };
       const s =
         typeof o?.studies === "string"
@@ -833,11 +833,14 @@ Return ONLY {"studies":"...","advice":"..."}.`,
           ? o.advice.replace(/\s+/g, " ").trim().slice(0, 600)
           : "";
       return s.length >= 60 && a.length >= 60 ? { studies: s, advice: a } : null;
-    }
-  );
-  if (aiGen) {
-    studies = aiGen.studies;
-    advice = aiGen.advice;
+    };
+
+  const rsumCached = getCachedJSON<RsumAI>(`rsum:${studentId}:${lang}`);
+  if (rsumCached) {
+    studies = rsumCached.studies;
+    advice = rsumCached.advice;
+  } else {
+    void warmJSON<RsumAI>(rsumOpts, rsumValidate);
   }
 
   return {
@@ -1197,8 +1200,8 @@ export async function classInsights(classId: string): Promise<ClassInsights | nu
     ].slice(0, 3),
   };
 
-  const aiResult = await callGeminiJSON<{ summary: string; actions: string[] }>(
-    {
+  type BriefAI = { summary: string; actions: string[] };
+  const briefOpts: GeminiCallOptions = {
       prompt: `Class analytics (JSON): ${JSON.stringify({
         className: `${schoolClass.name} (${schoolClass.section})`,
         students: students.length,
@@ -1230,8 +1233,8 @@ Return ONLY {"summary":"...","actions":["..."]}.`,
       retries: 0,
       cacheKey: `cbrief:${classId}`,
       cacheTtlMs: 20 * 60_000,
-    },
-    (v) => {
+    };
+    const briefValidate = (v: unknown): BriefAI | null => {
       const o = v as { summary?: unknown; actions?: unknown };
       const summary =
         typeof o?.summary === "string"
@@ -1249,11 +1252,12 @@ Return ONLY {"summary":"...","actions":["..."]}.`,
       return summary.length >= 60 && actions.length >= 2
         ? { summary, actions }
         : null;
-    }
-  );
+    };
 
-  const aiBrief = aiResult
-    ? { ...aiResult, source: "ai" as const }
+  const briefCached = getCachedJSON<BriefAI>(`cbrief:${classId}`);
+  if (!briefCached) void warmJSON<BriefAI>(briefOpts, briefValidate);
+  const aiBrief = briefCached
+    ? { ...briefCached, source: "ai" as const }
     : { ...localBrief, source: "local" as const };
 
   return {
