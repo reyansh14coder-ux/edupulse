@@ -2,10 +2,10 @@ import { requireSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { studentPulse } from "@/lib/insights";
 import { callGeminiText } from "@/lib/gemini";
-import { fmtDate, pct } from "@/lib/utils";
+import { fmtDate } from "@/lib/utils";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Printer, Sparkles } from "lucide-react";
+import { ArrowLeft, Printer } from "lucide-react";
 
 export const metadata = { title: "Report card" };
 
@@ -36,9 +36,8 @@ export default async function ReportCardPage({
     if (!t) notFound();
   }
 
-  const [pulse, scores, attendance] = await Promise.all([
+  const [pulse, attendance] = await Promise.all([
     studentPulse(id),
-    db.score.findMany({ where: { studentId: id }, include: { assessment: true }, orderBy: { assessment: { date: "desc" } } }),
     db.attendance.findMany({ where: { studentId: id } }),
   ]);
   if (!pulse) notFound();
@@ -148,7 +147,7 @@ export default async function ReportCardPage({
         </div>
 
         <div className="mt-6">
-          <h2 className="mb-2 text-[13px] font-extrabold uppercase tracking-wide text-ink-700">Teacher's note</h2>
+          <h2 className="mb-2 text-[13px] font-extrabold uppercase tracking-wide text-ink-700">Teacher&apos;s note</h2>
           <p className="rounded-xl bg-ink-50 p-4 text-[14px] leading-relaxed text-ink-800">
             {aiNarrative?.trim() ||
               `${student.user.name} is making steady progress. Keep up the consistent effort and review the focus areas above with your teacher.`}

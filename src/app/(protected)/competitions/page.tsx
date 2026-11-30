@@ -69,6 +69,9 @@ export default async function CompetitionsPage() {
 
   await logAudit("VIEW_COMPETITIONS", { detail: `${competitions.length} listed` });
 
+  // eslint-disable-next-line react-hooks/purity
+  const now = Date.now();
+
   return (
     <div className="animate-fade-in">
       <PageHeader
@@ -126,7 +129,7 @@ export default async function CompetitionsPage() {
         <div className={isStaff ? "space-y-5 lg:col-span-2" : "space-y-5 lg:col-span-3"}>
           {competitions.map((c) => {
             const applied = myApplications.has(c.id);
-            const closed = c.deadline ? c.deadline.getTime() < Date.now() : false;
+            const closed = c.deadline ? c.deadline.getTime() < now : false;
             const canApply =
               (session.role === "STUDENT" || session.role === "PARENT") &&
               !!studentId;

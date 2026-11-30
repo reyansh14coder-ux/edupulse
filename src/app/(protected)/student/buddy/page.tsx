@@ -2,8 +2,6 @@ import { requireSession } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { askTutorAction, clearTutorAction } from "@/app/actions/tutor";
 import {
-  Badge,
-  Button,
   Card,
   EmptyState,
   PageHeader,
