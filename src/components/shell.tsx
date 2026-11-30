@@ -75,6 +75,7 @@ const NAV: Record<Role, { href: string; label: string; icon: ReactNode }[]> = {
   STUDENT: [
     { href: "/student", label: "Home", icon: <LayoutDashboard size={18} /> },
     { href: "/student/plan", label: "My Plan", icon: <Target size={18} /> },
+    { href: "/student/buddy", label: "AI Buddy", icon: <Sparkles size={18} /> },
     { href: "/student/quizzes", label: "Quizzes", icon: <Sparkles size={18} /> },
     { href: "/student/homework", label: "Homework", icon: <BookOpen size={18} /> },
     { href: "/student/timetable", label: "Timetable", icon: <Calendar size={18} /> },

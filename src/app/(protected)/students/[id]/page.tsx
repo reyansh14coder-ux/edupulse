@@ -17,6 +17,7 @@ import { ensureRecommendations, draftPlan } from "@/lib/ai";
 import { logAudit } from "@/lib/audit";
 import { planFormAction } from "@/app/actions/plan";
 import { logActivityAction } from "@/app/actions/activities";
+import { deleteActivityAction } from "@/app/actions/activities";
 import { fmtDate, pct } from "@/lib/utils";
 import { AttendanceDonut, SubjectBars, TrendArea } from "@/components/charts";
 import { refreshRecommendationsAction } from "@/app/actions/recommend";
@@ -161,12 +162,20 @@ export default async function StudentProfilePage({
 
   return (
     <div className="animate-fade-in">
-      <Link
-        href={backHref}
-        className="mb-4 inline-flex items-center gap-1.5 text-[13px] font-bold text-ink-500 transition hover:text-brand-600"
-      >
-        <ArrowLeft size={14} /> Back
-      </Link>
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <Link
+          href={backHref}
+          className="inline-flex items-center gap-1.5 text-[13px] font-bold text-ink-500 transition hover:text-brand-600"
+        >
+          <ArrowLeft size={14} /> Back
+        </Link>
+        <Link
+          href={`/students/${id}/report-card`}
+          className="inline-flex items-center gap-1.5 rounded-xl bg-brand-600 px-4 py-2 text-[13px] font-bold text-white shadow-[0_10px_24px_-12px_rgba(79,70,229,.9)] transition hover:bg-brand-700"
+        >
+          <Sparkles size={14} /> Report card
+        </Link>
+      </div>
 
       <Card className="mb-5 p-6">
         <div className="flex flex-wrap items-center gap-5">
@@ -549,6 +558,13 @@ export default async function StudentProfilePage({
                       </p>
                     )}
                   </div>
+                  {canPlan ? (
+                    <form action={deleteActivityAction.bind(null, l.id)} className="shrink-0">
+                      <button type="submit" className="text-[11.5px] font-bold text-ink-400 transition hover:text-danger-600">
+                        Delete
+                      </button>
+                    </form>
+                  ) : null}
                 </li>
               ))}
               {!logs.length && (

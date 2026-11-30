@@ -34,7 +34,7 @@ export async function logActivityAction(formData: FormData) {
 }
 
 export async function deleteActivityAction(id: string) {
-  await requireSession(["ADMIN"]);
+  await requireSession(["ADMIN", "TEACHER"]);
   const existing = await db.studentActivity.findUnique({ where: { id } });
   if (!existing) return;
   await db.studentActivity.delete({ where: { id } });

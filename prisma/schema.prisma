@@ -100,6 +100,7 @@ model Student {
   transportRoute TransportRoute?  @relation(fields: [transportRouteId], references: [id], onDelete: SetNull)
   transportRouteId String?
   feeInvoices   FeeInvoice[]
+  tutorMessages TutorMessage[]
   feePayments   FeePayment[]
   bookIssues    BookIssue[]
   leaveRequests LeaveRequest[]
@@ -633,6 +634,15 @@ model ChatMessage {
   body      String
   readAt    DateTime?
   createdAt DateTime  @default(now())
+}
+
+model TutorMessage {
+  id        String   @id @default(cuid())
+  studentId String
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  role      String
+  body      String
+  createdAt DateTime @default(now())
 }
 
 // ===== Admissions =====

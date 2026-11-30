@@ -13,7 +13,7 @@ import { schoolPulse } from "@/lib/insights";
 import { gradeTree, teacherPerformance, schoolWeeklyReport } from "@/lib/admin";
 import { db } from "@/lib/db";
 import { fmtDate, pct, cn } from "@/lib/utils";
-import { replyQueryAction } from "@/app/actions/queries";
+import { replyQueryAction, setQueryStatusAction } from "@/app/actions/queries";
 import {
   AttendanceDonut,
   ClassBars,
@@ -395,6 +395,13 @@ export default async function AdminOverviewPage({
                 <Badge tone={q.status === "ANSWERED" ? "success" : q.status === "CLOSED" ? "neutral" : "warning"}>
                   {q.status.toLowerCase()}
                 </Badge>
+                {q.status !== "CLOSED" ? (
+                  <form action={setQueryStatusAction.bind(null, q.id, "CLOSED")}>
+                    <button type="submit" className="text-[11.5px] font-bold text-ink-400 transition hover:text-ink-700">
+                      Close
+                    </button>
+                  </form>
+                ) : null}
                 <span className="ml-auto text-[11.5px] text-ink-400">
                   {q.parentName}{q.studentName ? ` · ${q.studentName}` : ""} · {fmtDate(q.createdAt)}
                 </span>

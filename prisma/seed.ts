@@ -20,6 +20,11 @@ const SUBJECTS = [...AI_SUBJECTS];
 const d = (y: number, m: number, day: number) => new Date(Date.UTC(y, m, day));
 
 async function main() {
+  const existing = await db.user.count();
+  if (existing > 0 && process.env.SEED_FORCE !== "1") {
+    console.log(`Data already present (${existing} users) — skipping seed to preserve real data. Use "npm run db:reset" to reseed.`);
+    return;
+  }
   console.log("Clearing data...");
   await db.surveyResponse.deleteMany();
   await db.survey.deleteMany();
