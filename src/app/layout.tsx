@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
+import { ChunkReload } from "@/components/chunk-reload";
 import {
   siteDescription,
   siteKeywords,
@@ -85,7 +86,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={cn(inter.variable, jakarta.variable, "h-full antialiased")}
     >
-      <body className="min-h-full font-sans">{children}</body>
+      <body className="min-h-full font-sans">
+        <ChunkReload />
+        {children}
+      </body>
     </html>
   );
 }
