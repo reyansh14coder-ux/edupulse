@@ -29,6 +29,7 @@ import {
   Target,
   Trophy,
   Users,
+  UserRound,
   Wallet,
   GraduationCap,
   Library,
@@ -221,7 +222,14 @@ export function AppShell({
               </p>
             </div>
           </div>
-          <form action={logoutAction} className="mt-3">
+          <Link
+            href="/account"
+            className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-line bg-card px-3 py-2 text-[13px] font-bold text-ink-600 transition hover:border-brand-200 hover:text-brand-700"
+          >
+            <UserRound size={15} />
+            Account settings
+          </Link>
+          <form action={logoutAction} className="mt-2">
             <button
               type="submit"
               className="flex w-full items-center justify-center gap-2 rounded-xl border border-line bg-card px-3 py-2 text-[13px] font-bold text-ink-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
@@ -253,6 +261,13 @@ export function AppShell({
                 ● Demo data
               </span>
               <span className="truncate text-[13px] font-bold text-ink-700">{email}</span>
+              <Link
+                href="/account"
+                aria-label="Account settings"
+                className="rounded-lg border border-line bg-card p-2 text-ink-500 transition hover:text-brand-600 lg:hidden"
+              >
+                <UserRound size={16} />
+              </Link>
               <form action={logoutAction} className="lg:hidden">
                 <button
                   type="submit"

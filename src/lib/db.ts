@@ -5,6 +5,11 @@ import { PrismaClient } from "@prisma/client";
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
 
 function resolveDbUrl(): string {
+  const remote = process.env.NETLIFY_DB_URL || process.env.DATABASE_URL;
+  if (remote && /^postgres(ql)?:\/\//i.test(remote)) {
+    process.env.DATABASE_URL = remote;
+    return remote;
+  }
   if (process.env.NETLIFY || process.env.AWS_LAMBDA_FUNCTION_NAME) {
     const candidates = [
       path.join(process.cwd(), "prisma", "dev.db"),

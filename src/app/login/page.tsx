@@ -229,6 +229,16 @@ export default function LoginPage() {
           <p className="mt-5 rounded-xl bg-brand-50 px-3.5 py-2.5 text-center text-[12.5px] font-semibold text-brand-700">
             Demo password for all accounts: <strong>demo123</strong>
           </p>
+
+          <p className="mt-4 text-center text-[13px] text-ink-500">
+            New to Vidyora?{" "}
+            <Link
+              href="/signup"
+              className="font-bold text-brand-600 hover:text-brand-700"
+            >
+              Create an account
+            </Link>
+          </p>
         </div>
       </div>
     </div>

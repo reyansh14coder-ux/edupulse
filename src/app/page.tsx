@@ -422,6 +422,12 @@ export default function Home() {
             >
               Launch demo dashboard <ArrowRight size={16} />
             </Link>
+            <Link
+              href="/signup"
+              className="inline-flex items-center gap-2 rounded-xl border border-white/40 bg-white/10 px-6 py-3.5 text-sm font-bold text-white transition hover:bg-white/20"
+            >
+              Create a free account <ArrowRight size={16} />
+            </Link>
           </div>
           <p className="relative mt-4 text-[13px] text-white/70">
             Quick accounts: admin · teacher · parent · student — all password{" "}
