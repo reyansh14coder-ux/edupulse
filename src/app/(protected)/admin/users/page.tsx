@@ -41,6 +41,10 @@ export default async function AdminUsersPage({
   const status = (sp.status ?? "").toUpperCase();
   const msg = sp.msg ?? "";
 
+  const ephemeral =
+    Boolean(process.env.NETLIFY || process.env.AWS_LAMBDA_FUNCTION_NAME) &&
+    !process.env.NETLIFY_DB_URL;
+
   const where: Prisma.UserWhereInput = {};
   if (role) where.role = role;
   if (status) where.status = status;
@@ -89,6 +93,15 @@ export default async function AdminUsersPage({
           className="mb-5 rounded-xl bg-brand-50 px-4 py-3 text-[13px] font-bold text-brand-700 ring-1 ring-brand-600/15"
         >
           {msg}
+        </p>
+      )}
+
+      {ephemeral && (
+        <p className="mb-5 rounded-xl bg-amber-50 px-4 py-3 text-[12.5px] font-semibold text-amber-700 ring-1 ring-amber-600/20">
+          This deployment uses temporary storage. New accounts work immediately
+          but may not persist across deploys or server instances. Enable Netlify
+          Database (Site settings → Database → Enable) for permanent storage —
+          the next deploy switches automatically.
         </p>
       )}
 
