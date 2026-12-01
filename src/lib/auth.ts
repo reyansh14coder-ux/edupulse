@@ -95,9 +95,9 @@ export async function requireSession(roles?: Role[]): Promise<Session> {
   if (!session) redirect("/login");
   const user = await db.user.findUnique({
     where: { id: session.sub },
-    select: { id: true },
+    select: { id: true, status: true },
   });
-  if (!user) redirect("/login");
+  if (!user || user.status !== "ACTIVE") redirect("/login");
   if (roles && !roles.includes(session.role)) redirect(homeFor(session.role));
   return session;
 }

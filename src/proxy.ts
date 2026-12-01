@@ -61,6 +61,10 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL(homeFor(role), request.url));
   }
 
+  if (pathname === "/signup" && role) {
+    return NextResponse.redirect(new URL(homeFor(role), request.url));
+  }
+
   if (pathname === "/" && role) {
     return NextResponse.redirect(new URL(homeFor(role), request.url));
   }

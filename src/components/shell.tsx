@@ -46,6 +46,7 @@ const NAV: Record<Role, { href: string; label: string; icon: ReactNode }[]> = {
     { href: "/admin", label: "Overview", icon: <LayoutDashboard size={18} /> },
     { href: "/admin/students", label: "Students", icon: <GraduationCap size={18} /> },
     { href: "/admin/teachers", label: "Teachers", icon: <Users size={18} /> },
+    { href: "/admin/users", label: "Accounts", icon: <UserRound size={18} /> },
     { href: "/admin/timetable", label: "Timetable", icon: <Calendar size={18} /> },
     { href: "/admin/fees", label: "Fees", icon: <IndianRupee size={18} /> },
     { href: "/admin/library", label: "Library", icon: <Library size={18} /> },

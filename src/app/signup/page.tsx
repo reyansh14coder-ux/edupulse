@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import {
   BarChart3,
   CalendarCheck,
   HeartHandshake,
   Newspaper,
 } from "lucide-react";
-import { getSession, homeFor } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { Logo, Wordmark } from "@/components/logo";
 import { SignupForm } from "./signup-form";
@@ -22,9 +20,6 @@ export const metadata: Metadata = {
 };
 
 export default async function SignupPage() {
-  const session = await getSession();
-  if (session) redirect(homeFor(session.role));
-
   const classes = await db.schoolClass.findMany({
     orderBy: [{ name: "asc" }, { section: "asc" }],
     select: { id: true, name: true, section: true, year: true },

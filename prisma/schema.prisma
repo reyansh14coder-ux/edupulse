@@ -13,6 +13,7 @@ model User {
   email     String   @unique
   password  String
   role      String
+  status    String   @default("ACTIVE")
   phone     String?
   title     String?
   createdAt DateTime @default(now())

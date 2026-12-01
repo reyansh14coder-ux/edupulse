@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { createSession, homeFor, type Role } from "@/lib/auth";
 
-export type SignupState = { error?: string } | null;
+export type SignupState = { error?: string; message?: string } | null;
 
 const SIGNUP_ROLES: Role[] = ["STUDENT", "PARENT", "TEACHER"];
 
@@ -130,7 +130,7 @@ export async function signupAction(
 
       user = await db.$transaction(async (tx) => {
         const created = await tx.user.create({
-          data: { name, email, password: hashed, role, title },
+          data: { name, email, password: hashed, role, title, status: "ACTIVE" },
         });
         await tx.student.create({
           data: {
@@ -161,7 +161,7 @@ export async function signupAction(
 
       user = await db.$transaction(async (tx) => {
         const created = await tx.user.create({
-          data: { name, email, password: hashed, role, title },
+          data: { name, email, password: hashed, role, title, status: "ACTIVE" },
         });
         await tx.parentLink.create({
           data: { parentId: created.id, studentId: child.id },
@@ -170,8 +170,15 @@ export async function signupAction(
       });
     } else {
       user = await db.user.create({
-        data: { name, email, password: hashed, role, title },
+        data: { name, email, password: hashed, role, title, status: "PENDING" },
       });
+    }
+
+    if (role === "TEACHER") {
+      return {
+        message:
+          "Account created. A school admin must approve teacher accounts before the first sign-in — ask your admin to approve you.",
+      };
     }
 
     await createSession(user);

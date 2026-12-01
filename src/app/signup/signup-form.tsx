@@ -215,6 +215,15 @@ export function SignupForm({
         </p>
       )}
 
+      {state?.message && (
+        <p
+          role="status"
+          className="rounded-xl bg-mint-50 px-3.5 py-3 text-[13.5px] font-bold text-mint-600 ring-1 ring-mint-600/20"
+        >
+          {state.message}
+        </p>
+      )}
+
       <button
         type="submit"
         disabled={pending}
