@@ -1,7 +1,12 @@
+import type { Metadata } from "next";
 import { requireSession } from "@/lib/auth";
 import { AppShell } from "@/components/shell";
 
 export const instant = false;
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
 
 export default async function ProtectedLayout({
   children,

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -17,6 +18,18 @@ import {
   Users,
 } from "lucide-react";
 import { Logo, Wordmark } from "@/components/logo";
+import {
+  siteDescription,
+  siteName,
+  siteTagline,
+  siteUrl,
+} from "@/lib/site";
+
+export const metadata: Metadata = {
+  title: `${siteName} — ${siteTagline}`,
+  description: siteDescription,
+  alternates: { canonical: "/" },
+};
 
 const LOOP = [
   { icon: ClipboardCheck, title: "Collect", desc: "Marks, attendance and activities in one tap." },
@@ -62,9 +75,77 @@ const STATS = [
   { value: "AI", label: "recommendations & quizzes" },
 ];
 
+const FAQ = [
+  {
+    q: "What is Vidyora?",
+    a: "Vidyora is a school student-progress platform that collects marks, attendance, homework and activities, then turns them into continuous insights, AI recommendations and weekly parent reports.",
+  },
+  {
+    q: "Which boards and classes does Vidyora support?",
+    a: "Vidyora is built around CBSE-style terms, subjects and grading, and the school setup screen lets admins configure the board, grade, syllabus and academic year for any class.",
+  },
+  {
+    q: "How do the AI recommendations work?",
+    a: "The engine analyses assessment scores, attendance trends, homework discipline and syllabus coverage. It writes specific next steps for each student, and every quiz or test result feeds back into the analysis.",
+  },
+  {
+    q: "Do parents get progress reports automatically?",
+    a: "Yes. Parents receive an auto-generated weekly report covering highlights, concerns, attendance and focus areas for the coming week, plus access to teacher and counsellor notes.",
+  },
+  {
+    q: "Is there a live demo I can try?",
+    a: "Yes. The demo school ships with admin, teacher, parent and student accounts. Open the sign-in page and use any demo account with the password demo123.",
+  },
+];
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${siteUrl}/#organization`,
+      name: siteName,
+      url: siteUrl,
+      logo: `${siteUrl}/icon.svg`,
+      description: siteDescription,
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${siteUrl}/#website`,
+      url: siteUrl,
+      name: siteName,
+      description: siteDescription,
+      publisher: { "@id": `${siteUrl}/#organization` },
+      inLanguage: "en-IN",
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: siteName,
+      applicationCategory: "EducationalApplication",
+      operatingSystem: "Web",
+      url: siteUrl,
+      description: siteDescription,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
+      publisher: { "@id": `${siteUrl}/#organization` },
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: FAQ.map((f) => ({
+        "@type": "Question",
+        name: f.q,
+        acceptedAnswer: { "@type": "Answer", text: f.a },
+      })),
+    },
+  ],
+};
+
 export default function Home() {
   return (
     <div className="min-h-screen bg-surface text-ink-900">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
       <header className="sticky top-0 z-40 glass border-b border-line">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
           <div className="flex items-center gap-2.5">
@@ -75,6 +156,7 @@ export default function Home() {
             <a href="#loop" className="transition hover:text-brand-600">How it works</a>
             <a href="#roles" className="transition hover:text-brand-600">For every role</a>
             <a href="#ai" className="transition hover:text-brand-600">AI engine</a>
+            <a href="#faq" className="transition hover:text-brand-600">FAQ</a>
           </nav>
           <div className="flex items-center gap-3">
             <Link
@@ -291,6 +373,34 @@ export default function Home() {
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="faq" className="border-t border-line bg-card">
+        <div className="mx-auto max-w-4xl px-5 py-16">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="text-[12.5px] font-bold uppercase tracking-widest text-brand-600">
+              FAQ
+            </p>
+            <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-ink-950 sm:text-4xl">
+              Questions schools ask before switching
+            </h2>
+          </div>
+          <div className="mt-10 space-y-3">
+            {FAQ.map((f) => (
+              <details
+                key={f.q}
+                className="group rounded-2xl border border-line bg-surface p-5 open:border-brand-300"
+              >
+                <summary className="cursor-pointer list-none font-display text-[15.5px] font-extrabold text-ink-950">
+                  {f.q}
+                </summary>
+                <p className="mt-3 text-[14px] leading-relaxed text-ink-600">
+                  {f.a}
+                </p>
+              </details>
+            ))}
           </div>
         </div>
       </section>

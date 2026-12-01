@@ -936,7 +936,7 @@ export async function progressTimeline(studentId: string, take = 16) {
       id: "t" + s.id,
       date: s.assessment.date,
       kind: "TEST",
-      title: `${s.assessment.subject} test � ${s.marks}/${s.assessment.maxMarks}`,
+      title: `${s.assessment.subject} test · ${s.marks}/${s.assessment.maxMarks}`,
       meta: s.assessment.title,
       tone: p >= 75 ? "success" : p >= 50 ? "warning" : "danger",
     });
@@ -947,8 +947,8 @@ export async function progressTimeline(studentId: string, take = 16) {
       id: "q" + a.id,
       date: a.createdAt,
       kind: "QUIZ",
-      title: `Quiz � ${a.score}/${a.total}`,
-      meta: `${a.quiz.subject} � ${a.quiz.title}`,
+      title: `Quiz · ${a.score}/${a.total}`,
+      meta: `${a.quiz.subject} · ${a.quiz.title}`,
       tone: p >= 75 ? "success" : p >= 50 ? "warning" : "danger",
     });
   }
@@ -957,8 +957,8 @@ export async function progressTimeline(studentId: string, take = 16) {
       id: "h" + s.id,
       date: s.submittedOn ?? s.homework.dueDate,
       kind: "HOMEWORK",
-      title: `Submitted � ${s.homework.title}`,
-      meta: `${s.homework.subject} � ${s.status.toLowerCase()}`,
+      title: `Submitted · ${s.homework.title}`,
+      meta: `${s.homework.subject} · ${s.status.toLowerCase()}`,
       tone: s.status === "LATE" ? "warning" : "success",
     });
   }
@@ -978,7 +978,7 @@ export async function progressTimeline(studentId: string, take = 16) {
       date: g.createdAt,
       kind: "GUIDANCE",
       title: g.title,
-      meta: `Guidance � ${g.category}`,
+      meta: `Guidance · ${g.category}`,
       tone: "neutral",
     });
   }
@@ -997,7 +997,7 @@ export async function progressTimeline(studentId: string, take = 16) {
       id: "o" + g.id,
       date: g.updatedAt,
       kind: "GOAL",
-      title: `Goal completed � ${g.title}`,
+      title: `Goal completed · ${g.title}`,
       meta: "Self-set learning goal",
       tone: "success",
     });
